@@ -1,170 +1,638 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mittal Palms A-501: RERA Dues Tracker</title>
-<meta name="claude:search" content="A dues calculator for two Karnataka RERA orders (Thete vs Trishul Developers, Mittal Palms apartment A-501). Shows each order's payable amount and the combined total as of a chosen date, with live interest accrual, projections and editable assumptions. Also called a RERA interest calculator or judgment-debt tracker.">
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f6f4ef;--card:#fff;--ink:#1d2330;--mut:#667085;--line:#e6e2d8;--a:#0f766e;--b:#b45309;--hero1:#0f3d3a;--hero2:#1f6f68;--chip:#faf8f3;--warn:#fff4dc;--warnink:#7a4b00}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151a;--card:#182027;--ink:#e8edf2;--mut:#93a0ad;--line:#2a343d;--a:#4fd1c5;--b:#f6ad55;--hero1:#0b2a28;--hero2:#14514c;--chip:#1d262e;--warn:#3a2d10;--warnink:#f3d28a}}
-:root[data-theme="dark"]{--bg:#10151a;--card:#182027;--ink:#e8edf2;--mut:#93a0ad;--line:#2a343d;--a:#4fd1c5;--b:#f6ad55;--hero1:#0b2a28;--hero2:#14514c;--chip:#1d262e;--warn:#3a2d10;--warnink:#f3d28a}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-h1{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:0}
-.sub{color:var(--mut);font-size:.9rem}
-.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-radius:20px;padding:26px 24px;box-shadow:0 10px 30px rgba(15,61,58,.25);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
-.hero small{opacity:.8;letter-spacing:.08em;text-transform:uppercase;font-size:.75rem}
-.big{font:700 clamp(2rem,7vw,3.4rem)/1.1 Georgia,serif;margin:6px 0}
-.hero .words{opacity:.85;font-size:.95rem}
-.bar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:18px 0 8px;background:rgba(255,255,255,.15)}
-.bar i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;opacity:.9}
-.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-@media(max-width:720px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:5px solid var(--t)}
-.card h2{font-size:1.05rem;margin:0}.card .no{color:var(--mut);font-size:.8rem;margin-bottom:10px}
-.tot{font:700 1.8rem Georgia,serif;color:var(--t);margin:8px 0 12px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed var(--line);font-size:.9rem}
-.row span:first-child{color:var(--mut)}.row b{white-space:nowrap}
-.pill{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:.75rem;color:var(--mut);margin:2px 4px 2px 0}
-section{margin-top:22px}
-h3{font:700 1.1rem Georgia,serif;margin:0 0 10px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-label{font-size:.8rem;color:var(--mut);display:block}
-input,select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);font:inherit}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:520px}
-th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
-th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
-tr.now td{font-weight:700;background:var(--chip)}
-.note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:12px 14px;font-size:.85rem;margin-top:12px}
-.note ul{margin:6px 0 0;padding-left:18px}
-footer{margin-top:28px;padding-top:18px;border-top:2px solid var(--line)}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.doc{border:2px dashed var(--line);border-radius:12px;padding:12px;background:var(--chip);font-size:.85rem}
-.doc b{display:block;font-size:.9rem}.doc em{color:var(--mut);font-style:normal;font-size:.78rem}
-.doc .ph{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:.75rem}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mittal Palms A-501: RERA Dues Tracker</title>
+  <style>
+    /* Theme tokens and safe-area defaults */
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #1d2330;
+      --mut: #667085;
+      --line: #e6e2d8;
+      --a: #0f766e;
+      --b: #b45309;
+      --hero1: #0f3d3a;
+      --hero2: #1f6f68;
+      --chip: #faf8f3;
+      --warn: #fff4dc;
+      --warnink: #7a4b00;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #10151a;
+        --card: #182027;
+        --ink: #e8edf2;
+        --mut: #93a0ad;
+        --line: #2a343d;
+        --a: #4fd1c5;
+        --b: #f6ad55;
+        --hero1: #0b2a28;
+        --hero2: #14514c;
+        --chip: #1d262e;
+        --warn: #3a2d10;
+        --warnink: #f3d28a;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #10151a;
+      --card: #182027;
+      --ink: #e8edf2;
+      --mut: #93a0ad;
+      --line: #2a343d;
+      --a: #4fd1c5;
+      --b: #f6ad55;
+      --hero1: #0b2a28;
+      --hero2: #14514c;
+      --chip: #1d262e;
+      --warn: #3a2d10;
+      --warnink: #f3d28a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 18px 44px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font: 700 1.55rem/1.2 Georgia, "Times New Roman", serif;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--mut);
+      font-size: 0.9rem;
+    }
+
+    /* Combined dues hero summary */
+    .hero {
+      background: linear-gradient(135deg, var(--hero1), var(--hero2));
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 26px 24px;
+      box-shadow: 0 10px 30px rgba(15, 61, 58, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+    }
+
+    .hero small {
+      opacity: 0.82;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      display: block;
+    }
+
+    .big {
+      font: 700 clamp(2rem, 7vw, 3.4rem)/1.1 Georgia, serif;
+      margin: 8px 0;
+    }
+
+    .hero .words {
+      opacity: 0.88;
+      font-size: 0.95rem;
+    }
+
+    .bar {
+      display: flex;
+      height: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 18px 0 10px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 6px;
+      background: var(--c);
+      vertical-align: middle;
+    }
+
+    /* Order cards grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      border-top: 5px solid var(--t);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin: 0;
+    }
+
+    .card .no {
+      color: var(--mut);
+      font-size: 0.82rem;
+      margin: 4px 0 10px;
+    }
+
+    .tot {
+      font: 700 1.8rem Georgia, serif;
+      color: var(--t);
+      margin: 10px 0 12px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+      padding: 8px 0;
+      border-top: 1px dashed var(--line);
+      font-size: 0.9rem;
+    }
+
+    .row span:first-child {
+      color: var(--mut);
+    }
+
+    .row b {
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      color: var(--mut);
+      margin: 2px 4px 2px 0;
+    }
+
+    /* Sections, controls, and notes */
+    section {
+      margin-top: 24px;
+    }
+
+    h3 {
+      font: 700 1.12rem Georgia, serif;
+      margin: 0 0 10px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--mut);
+      display: block;
+    }
+
+    input,
+    select {
+      width: 100%;
+      margin-top: 5px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--chip);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .note {
+      background: var(--warn);
+      color: var(--warnink);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.86rem;
+      margin-top: 14px;
+    }
+
+    .note ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .note li + li {
+      margin-top: 5px;
+    }
+
+    /* Footer and document placeholders */
+    footer {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid var(--line);
+    }
+
+    .fgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .doc {
+      border: 2px dashed var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      background: var(--chip);
+      font-size: 0.85rem;
+    }
+
+    .doc b {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    .doc em {
+      color: var(--mut);
+      font-style: normal;
+      font-size: 0.78rem;
+    }
+
+    .doc .ph {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--mut);
+      font-size: 0.75rem;
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-<header>
- <div><h1>⚖️ Mittal Palms A-501: RERA Dues</h1>
- <div class="sub">Thete vs Trishul Developers &amp; landowners · K-RERA, Bengaluru</div></div>
- <div class="sub" id="asofLbl"></div>
-</header>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Mittal Palms A-501: RERA Dues</h1>
+        <div class="sub">Thete vs Trishul Developers &amp; landowners · K-RERA, Bengaluru</div>
+      </div>
+      <div class="sub" id="asofLbl"></div>
+    </header>
 
-<div class="hero">
- <small>Combined payable per RRCs as of <span id="heroDate"></span></small>
- <div class="big" id="combined">–</div>
- <div class="words" id="combinedNote"></div>
- <div class="bar" id="bar"></div>
- <div class="legend" id="legend"></div>
-</div>
+    <!-- Hero summary banner -->
+    <div class="hero">
+      <small>Combined payable per RRCs as of <span id="heroDate"></span></small>
+      <div class="big" id="combined">–</div>
+      <div class="words" id="combinedNote"></div>
+      <div class="bar" id="bar"></div>
+      <div class="legend" id="legend"></div>
+    </div>
 
-<div class="grid">
- <div class="card" style="--t:var(--a)">
-  <h2>Order 1: Compensation (Adjudicating Officer)</h2>
-  <div class="no">CMP/220822/0009926 · AO’s order 28.11.2022 · RRC 20.04.2023</div>
-  <span class="pill">Certified ₹68,17,601 on 24.02.2023</span><span class="pill">9% simple from 25.02.2023</span>
-  <div class="tot" id="o1tot">–</div>
-  <div id="o1rows"></div>
- </div>
- <div class="card" style="--t:var(--b)">
-  <h2>Order 2: Refund + Interest (Authority Chairman)</h2>
-  <div class="no">CMP/220711/0009738 · Chairman’s order 23.01.2023 · RRC 27.07.2023</div>
-  <span class="pill">Certified ₹1,57,48,235 on 07.07.2023</span><span class="pill">MCLR + 2% from 08.07.2023</span>
-  <div class="tot" id="o2tot">–</div>
-  <div id="o2rows"></div>
- </div>
-</div>
+    <!-- Individual order breakdown cards -->
+    <div class="grid">
+      <div class="card" style="--t:var(--a)">
+        <h2>Order 1: Compensation (Adjudicating Officer)</h2>
+        <div class="no">CMP/220822/0009926 · AO’s order 28.11.2022 · RRC 20.04.2023</div>
+        <span class="pill">Certified ₹68,17,601 on 24.02.2023</span>
+        <span class="pill">9% simple from 25.02.2023</span>
+        <div class="tot" id="o1tot">–</div>
+        <div id="o1rows"></div>
+      </div>
 
-<section>
- <h3>Assumptions (editable)</h3>
- <div class="panel">
-  <div class="inputs">
-   <label>As-of date<input type="date" id="asof" value="2026-12-10"></label>
-   <label>SBI MCLR on 01.05.2017, highest tenor (%). MCLR + 2% is what gets applied<input type="number" step="0.05" id="mclr" value="8.15"></label>
-   <label>Order 1: is the ₹1,05,000 inside the RRC figure?<select id="fx"><option value="in">Yes, included</option><option value="out">No, add it on top</option></select></label>
+      <div class="card" style="--t:var(--b)">
+        <h2>Order 2: Refund + Interest (Authority Chairman)</h2>
+        <div class="no">CMP/220711/0009738 · Chairman’s order 23.01.2023 · RRC 27.07.2023</div>
+        <span class="pill">Certified ₹1,57,48,235 on 07.07.2023</span>
+        <span class="pill">MCLR + 2% from 08.07.2023</span>
+        <div class="tot" id="o2tot">–</div>
+        <div id="o2rows"></div>
+      </div>
+    </div>
+
+    <!-- Editable assumptions and RRC notes -->
+    <section>
+      <h3>Assumptions (editable)</h3>
+      <div class="panel">
+        <div class="inputs">
+          <label>
+            As-of date
+            <input type="date" id="asof" value="2026-12-11">
+          </label>
+          <label>
+            SBI MCLR on 01.05.2017, highest tenor (%). MCLR + 2% is what gets applied
+            <input type="number" step="0.05" id="mclr" value="8.15">
+          </label>
+          <label>
+            Order 1: is the ₹1,05,000 inside the RRC figure?
+            <select id="fx">
+              <option value="in">Yes, included</option>
+              <option value="out">No, add it on top</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="note">
+          <b>Basis: the two Recovery Certificates, not the orders</b>
+          <ul>
+            <li>RRC 1 (ref. ರೇರಾ/ಕಂದಾಯ/9926/2022-23): ₹68,17,601 as on 24.02.2023, then 9% simple interest a year on ₹81,86,750 from 25.02.2023. This also settles the ₹100 mismatch, since the RRC uses ₹81,86,750.</li>
+            <li>RRC 2 (ref. ರೇರಾ/ಕಂದಾಯ/9738/2023-24): ₹1,57,48,235 as on 07.07.2023, then interest at MCLR + 2% on the principal from 08.07.2023 until realisation. No MCLR is stated, so the rate is fixed at SBI’s highest MCLR on 01.05.2017, the date from which Order 2 interest at MCLR + 2% starts: 8.15% (3-year tenor; the 1-year was 8.00%), so 10.15% is applied from 08.07.2023 (the day after the RRC date) and accrues daily. I could not open SBI’s own MCLR page, so this comes from a table of SBI’s published MCLRs reproduced in a MERC document. Please confirm it against SBI’s historical data and edit the field if it differs.</li>
+            <li>The as-of date defaults to today and the dues grow day by day: Order 1 at 9%, Order 2 at MCLR + 2%, both on ₹81,86,750.</li>
+            <li>RRC 1 doesn't say whether the ₹1,00,000 + ₹5,000 from the order sits inside ₹68,17,601. It is treated as included by default, so use the selector if you find it is not.</li>
+            <li>Both RRCs recover interest on the same ₹81.87 lakh over the same years. The combined figure is a plain sum, as asked, but the recoverable total may be lower. Worth confirming with your advocate.</li>
+            <li>Interest is simple, on the principal only, with no interest on interest.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interest formula breakdown and running accrual -->
+    <section>
+      <h3>How the interest is calculated</h3>
+      <div class="panel" id="calc"></div>
+      <div class="sub" id="accr" style="margin-top:10px"></div>
+    </section>
+
+    <!-- Referenced order and RRC documents -->
+    <footer>
+      <h3>Documents</h3>
+      <div class="fgrid">
+        <div class="doc">
+          <b>Order 1 PDF (AO’s order)</b>
+          <em>CMP/220822/0009926 · 28.11.2022</em><br>
+          <span class="ph">link to be added</span>
+        </div>
+        <div class="doc">
+          <b>Order 2 PDF (Chairman’s order)</b>
+          <em>CMP/220711/0009738 · 23.01.2023</em><br>
+          <span class="ph">link to be added</span>
+        </div>
+        <div class="doc">
+          <b>RRC for Order 1</b>
+          <em>ರೇರಾ/ಕಂದಾಯ/9926/2022-23 · 20.04.2023</em><br>
+          <span class="ph">link to be added</span>
+        </div>
+        <div class="doc">
+          <b>RRC for Order 2</b>
+          <em>ರೇರಾ/ಕಂದಾಯ/9738/2023-24 · 27.07.2023</em><br>
+          <span class="ph">link to be added</span>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:14px">
+        Working estimate built from the two Recovery Certificates. Not legal advice; verify figures with your advocate before filing or paying.
+      </p>
+    </footer>
   </div>
-  <div class="note"><b>Basis: the two Recovery Certificates, not the orders</b>
-   <ul>
-    <li>RRC 1 (ref. ರೇರಾ/ಕಂದಾಯ/9926/2022-23): ₹68,17,601 as on 24.02.2023, then 9% simple interest a year on ₹81,86,750 from 25.02.2023. This also settles the ₹100 mismatch, since the RRC uses ₹81,86,750.</li>
-    <li>RRC 2 (ref. ರೇರಾ/ಕಂದಾಯ/9738/2023-24): ₹1,57,48,235 as on 07.07.2023, then interest at MCLR + 2% on the principal from 08.07.2023 until realisation. No MCLR is stated, so the rate is fixed at SBI’s highest MCLR on 01.05.2017, the date from which Order 2 interest at MCLR + 2% starts: 8.15% (3-year tenor; the 1-year was 8.00%), so 10.15% is applied from 08.07.2023 (the day after the RRC date) and accrues daily. I could not open SBI’s own MCLR page, so this comes from a table of SBI’s published MCLRs reproduced in a MERC document. Please confirm it against SBI’s historical data and edit the field if it differs.</li><li>The as-of date defaults to today and the dues grow day by day: Order 1 at 9%, Order 2 at MCLR + 2%, both on ₹81,86,750.</li>
-    <li>RRC 1 doesn't say whether the ₹1,00,000 + ₹5,000 from the order sits inside ₹68,17,601. It is treated as included by default, so use the selector if you find it is not.</li>
-    <li>Both RRCs recover interest on the same ₹81.87 lakh over the same years. The combined figure is a plain sum, as asked, but the recoverable total may be lower. Worth confirming with your advocate.</li>
-    <li>Interest is simple, on the principal only, with no interest on interest.</li>
-   </ul>
-  </div>
- </div>
-</div>
-</section>
 
-<section>
- <h3>Looking ahead</h3>
- <div class="panel tw">
-  <table><thead><tr><th>Date</th><th>Order 1</th><th>Order 2</th><th>Combined</th></tr></thead><tbody id="proj"></tbody></table>
-  <div class="sub" id="accr" style="margin-top:10px"></div>
- </div>
-</section>
+  <script>
+    // DOM and formatting helpers
+    const $ = (id) => document.getElementById(id);
+    const INR = (n) => "₹ " + Math.round(n).toLocaleString("en-IN");
+    const D = (s) => {
+      const p = s.split("-");
+      return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    };
+    const days = (a, b) => Math.max(0, Math.round((b - a) / 864e5));
+    const fd = (t) =>
+      new Date(t).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      });
 
-<footer>
- <h3>Documents</h3>
- <div class="fgrid">
-  <div class="doc"><b>Order 1 PDF (AO’s order)</b><em>CMP/220822/0009926 · 28.11.2022</em><br><span class="ph">/9926watermark.pdf</span></div>
-  <div class="doc"><b>Order 2 PDF (Chairman’s order)</b><em>CMP/220711/0009738 · 23.01.2023</em><br><span class="ph">/9738watermark.pdf</span></div>
-  <div class="doc"><b>RRC for Order 1</b><em>ರೇರಾ/ಕಂದಾಯ/9926/2022-23 · 20.04.2023</em><br><span class="ph">/RRC%209926.pdf</span></div>
-  <div class="doc"><b>RRC for Order 2</b><em>ರೇರಾ/ಕಂದಾಯ/9738/2023-24 · 27.07.2023</em><br><span class="ph">/RRC%209738.pdf</span></div>
- </div>
- <p class="sub" style="margin-top:14px">Working estimate built from the two Recovery Certificates. Not legal advice; verify figures with your advocate before filing or paying.</p>
-</footer>
-</div>
+    // Statutory principal, certified RRC amounts, and cut-off dates
+    const P = 8186750;
+    const C1 = 6817601;
+    const C2 = 15748235;
+    const T1 = D("2023-02-24");
+    const T2 = D("2023-07-07");
 
-<script>
-var $=function(i){return document.getElementById(i)};
-var INR=function(n){return '₹ '+Math.round(n).toLocaleString('en-IN')};
-var D=function(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])};
-var days=function(a,b){return Math.max(0,Math.round((b-a)/864e5))};
-var fd=function(t){return new Date(t).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'})};
-var P=8186750,C1=6817601,C2=15748235,T1=D('2023-02-24'),T2=D('2023-07-07');
-function words(n){n=Math.round(n);var cr=n/1e7;return cr>=1?'≈ '+cr.toFixed(2)+' crore':'≈ '+(n/1e5).toFixed(2)+' lakh'}
-function calc(asof){
- var rate=(+$('mclr').value+2)/100,d1=days(T1,asof),d2=days(T2,asof);
- var i1=P*.09*d1/365,i2=P*rate*d2/365,x=$('fx').value=='out'?105000:0;
- return {i1:i1,i2:i2,x:x,d1:d1,d2:d2,rate:rate,o1:C1+x+i1,o2:C2+i2};
-}
-function rows(a){return a.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('')}
-function render(){
- var asof=D($('asof').value);if(isNaN(asof))return;
- var c=calc(asof),tot=c.o1+c.o2;
- $('heroDate').textContent=fd(asof);$('asofLbl').textContent='Per RRCs, interest counted up to '+fd(asof);
- $('combined').textContent=INR(tot);
- $('combinedNote').textContent=words(tot)+' · RRC 1 + RRC 2, simple sum';
- $('o1tot').textContent=INR(c.o1);$('o2tot').textContent=INR(c.o2);
- var r1=[['Certified arrears on 24.02.2023',INR(C1)]];
- if(c.x)r1.push(['Mental agony + costs (added)',INR(c.x)]);
- r1.push(['9% on ₹81,86,750 ('+c.d1.toLocaleString('en-IN')+' days since 25.02.2023)',INR(c.i1)]);r1.push(['Accrues per day',INR(P*.09/365)]);
- $('o1rows').innerHTML=rows(r1);
- $('o2rows').innerHTML=rows([['Certified arrears on 07.07.2023',INR(C2)],
-  ['MCLR '+(+$('mclr').value).toFixed(2)+'% + 2% = '+(c.rate*100).toFixed(2)+'% on ₹81,86,750 ('+c.d2.toLocaleString('en-IN')+' days since 08.07.2023)',INR(c.i2)],
-  ['Accrues per day',INR(P*c.rate/365)],['Of which principal (refund)',INR(P)]]);
- var parts=[['RRC 1 certified',C1+c.x,'#4fd1c5'],['RRC 1 interest since 25.02.23',c.i1,'#a7f3d0'],['RRC 2 certified',C2,'#f6ad55'],['RRC 2 interest since 08.07.23',c.i2,'#fde68a']];
- $('bar').innerHTML=parts.map(function(p){return '<i style="width:'+(p[1]/tot*100)+'%;background:'+p[2]+'" title="'+p[0]+'"></i>'}).join('');
- $('legend').innerHTML=parts.map(function(p){return '<span style="--c:'+p[2]+'">'+p[0]+' '+Math.round(p[1]/tot*100)+'%</span>'}).join('');
- var ds=[$('asof').value,'2027-03-31','2027-06-30','2027-12-31','2028-12-31'].filter(function(x,i){return i==0||D(x)>asof});
- $('proj').innerHTML=ds.map(function(x,i){var r=calc(D(x));return '<tr'+(i==0?' class="now"':'')+'><td>'+fd(D(x))+(i==0?' (as-of)':'')+'</td><td>'+INR(r.o1)+'</td><td>'+INR(r.o2)+'</td><td>'+INR(r.o1+r.o2)+'</td></tr>'}).join('');
- var m=P*(.09+c.rate)/12;
- $('accr').textContent='Running accrual after the as-of date: about '+INR(m)+' a month (≈ '+INR(m*12/365)+' a day) across both RRCs.';
-}
-var t=new Date();$('asof').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-['asof','mclr','fx'].forEach(function(i){$(i).addEventListener('input',render)});
-render();
-</script>
+    function words(n) {
+      n = Math.round(n);
+      const cr = n / 1e7;
+      return cr >= 1 ? "≈ " + cr.toFixed(2) + " crore" : "≈ " + (n / 1e5).toFixed(2) + " lakh";
+    }
+
+    // Compute simple daily interest on principal P over a 365-day year
+    function calc(asof) {
+      const mclrVal = Number($("mclr").value);
+      const rate = ((Number.isFinite(mclrVal) ? mclrVal : 8.15) + 2) / 100;
+      const d1 = days(T1, asof);
+      const d2 = days(T2, asof);
+      const i1 = (P * 0.09 * d1) / 365;
+      const i2 = (P * rate * d2) / 365;
+      const x = $("fx").value === "out" ? 105000 : 0;
+      return { i1, i2, x, d1, d2, rate, o1: C1 + x + i1, o2: C2 + i2 };
+    }
+
+    function rows(list) {
+      return list
+        .map((r) => '<div class="row"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>")
+        .join("");
+    }
+
+    // Render all figures, breakdown rows, bar chart, and accrual note
+    function render() {
+      try {
+        const asof = D($("asof").value);
+        if (isNaN(asof)) return;
+
+        const c = calc(asof);
+        const tot = c.o1 + c.o2;
+
+        $("heroDate").textContent = fd(asof);
+        $("asofLbl").textContent = "Per RRCs, interest counted up to " + fd(asof);
+        $("combined").textContent = INR(tot);
+        $("combinedNote").textContent = words(tot) + " · RRC 1 + RRC 2, simple sum";
+
+        $("o1tot").textContent = INR(c.o1);
+        $("o2tot").textContent = INR(c.o2);
+
+        const r1 = [["Certified arrears on 24.02.2023", INR(C1)]];
+        if (c.x) r1.push(["Mental agony + costs (added)", INR(c.x)]);
+        r1.push([
+          "9% on ₹81,86,750 (" + c.d1.toLocaleString("en-IN") + " days since 25.02.2023)",
+          INR(c.i1),
+        ]);
+        r1.push(["Accrues per day", INR((P * 0.09) / 365)]);
+        $("o1rows").innerHTML = rows(r1);
+
+        const mclrDisplay = (Number.isFinite(+$("mclr").value) ? +$("mclr").value : 8.15).toFixed(2);
+        $("o2rows").innerHTML = rows([
+          ["Certified arrears on 07.07.2023", INR(C2)],
+          [
+            "MCLR " +
+              mclrDisplay +
+              "% + 2% = " +
+              (c.rate * 100).toFixed(2) +
+              "% on ₹81,86,750 (" +
+              c.d2.toLocaleString("en-IN") +
+              " days since 08.07.2023)",
+            INR(c.i2),
+          ],
+          ["Accrues per day", INR((P * c.rate) / 365)],
+          ["Of which principal (refund)", INR(P)],
+        ]);
+
+        const parts = [
+          ["RRC 1 certified", C1 + c.x, "#4fd1c5"],
+          ["RRC 1 interest since 25.02.23", c.i1, "#a7f3d0"],
+          ["RRC 2 certified", C2, "#f6ad55"],
+          ["RRC 2 interest since 08.07.23", c.i2, "#fde68a"],
+        ];
+
+        $("bar").innerHTML = parts
+          .map(
+            (p) =>
+              '<i style="width:' +
+              (tot > 0 ? (p[1] / tot) * 100 : 0) +
+              "%;background:" +
+              p[2] +
+              '" title="' +
+              p[0] +
+              '"></i>'
+          )
+          .join("");
+
+        $("legend").innerHTML = parts
+          .map(
+            (p) =>
+              '<span style="--c:' +
+              p[2] +
+              '">' +
+              p[0] +
+              " " +
+              (tot > 0 ? Math.round((p[1] / tot) * 100) : 0) +
+              "%</span>"
+          )
+          .join("");
+
+        const s1 = fd(T1 + 864e5);
+        const s2 = fd(T2 + 864e5);
+        const e = fd(asof);
+
+        $("calc").innerHTML = rows([
+          ["<b>Order 1 (RRC 20.04.2023)</b>", "Simple interest, principal only"],
+          ["Certified amount, interest already included up to 24.02.2023", INR(C1)],
+          ["Fresh interest period", s1 + " to " + e + " = " + c.d1.toLocaleString("en-IN") + " days"],
+          ["₹81,86,750 × 9% × " + c.d1 + "/365", INR(c.i1)],
+          ["<b>Order 2 (RRC 27.07.2023)</b>", "Simple interest, principal only"],
+          ["Certified amount, interest already included up to 07.07.2023", INR(C2)],
+          ["Fresh interest period starts the next day", s2 + " to " + e + " = " + c.d2.toLocaleString("en-IN") + " days"],
+          [
+            "₹81,86,750 × (MCLR " +
+              mclrDisplay +
+              "% + 2% = " +
+              (c.rate * 100).toFixed(2) +
+              "%) × " +
+              c.d2 +
+              "/365",
+            INR(c.i2),
+          ],
+        ]);
+
+        const m = (P * (0.09 + c.rate)) / 12;
+        $("accr").textContent =
+          "Running accrual after the as-of date: about " +
+          INR(m) +
+          " a month (≈ " +
+          INR((m * 12) / 365) +
+          " a day) across both RRCs.";
+      } catch (err) {
+        $("accr").textContent = "Unable to update calculation: " + err.message;
+      }
+    }
+
+    // Initialize as-of date to local today and bind live input listeners
+    const t = new Date();
+    $("asof").value =
+      t.getFullYear() +
+      "-" +
+      String(t.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(t.getDate()).padStart(2, "0");
+
+    ["asof", "mclr", "fx"].forEach((id) => {
+      $(id).addEventListener("input", render);
+    });
+
+    render();
+  </script>
 </body>
 </html>
