@@ -131,45 +131,7 @@
 
     .big {
       font: 700 clamp(2rem, 7vw, 3.4rem)/1.1 Georgia, serif;
-      margin: 8px 0;
-    }
-
-    .hero .words {
-      opacity: 0.88;
-      font-size: 0.95rem;
-    }
-
-    .bar {
-      display: flex;
-      height: 14px;
-      border-radius: 8px;
-      overflow: hidden;
-      margin: 18px 0 10px;
-      background: rgba(255, 255, 255, 0.15);
-    }
-
-    .bar i {
-      display: block;
-      height: 100%;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      font-size: 0.78rem;
-      opacity: 0.92;
-    }
-
-    .legend span::before {
-      content: "";
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      margin-right: 6px;
-      background: var(--c);
-      vertical-align: middle;
+      margin: 8px 0 2px;
     }
 
     /* Order cards grid */
@@ -359,9 +321,6 @@
     <div class="hero">
       <small>Combined payable per RRCs as of <span id="heroDate"></span></small>
       <div class="big" id="combined">–</div>
-      <div class="words" id="combinedNote"></div>
-      <div class="bar" id="bar"></div>
-      <div class="legend" id="legend"></div>
     </div>
 
     <!-- Individual order breakdown cards -->
@@ -414,7 +373,6 @@
             <li>RRC 2 (ref. ರೇರಾ/ಕಂದಾಯ/9738/2023-24): ₹1,57,48,235 as on 07.07.2023, then interest at MCLR + 2% on the principal from 08.07.2023 until realisation. No MCLR is stated, so the rate is fixed at SBI’s highest MCLR on 01.05.2017, the date from which Order 2 interest at MCLR + 2% starts: 8.15% (3-year tenor; the 1-year was 8.00%), so 10.15% is applied from 08.07.2023 (the day after the RRC date) and accrues daily. I could not open SBI’s own MCLR page, so this comes from a table of SBI’s published MCLRs reproduced in a MERC document. Please confirm it against SBI’s historical data and edit the field if it differs.</li>
             <li>The as-of date defaults to today and the dues grow day by day: Order 1 at 9%, Order 2 at MCLR + 2%, both on ₹81,86,750.</li>
             <li>RRC 1 doesn't say whether the ₹1,00,000 + ₹5,000 from the order sits inside ₹68,17,601. It is treated as included by default, so use the selector if you find it is not.</li>
-            <li>Both RRCs recover interest on the same ₹81.87 lakh over the same years. The combined figure is a plain sum, as asked, but the recoverable total may be lower. Worth confirming with your advocate.</li>
             <li>Interest is simple, on the principal only, with no interest on interest.</li>
           </ul>
         </div>
@@ -483,12 +441,6 @@
     const T1 = D("2023-02-24");
     const T2 = D("2023-07-07");
 
-    function words(n) {
-      n = Math.round(n);
-      const cr = n / 1e7;
-      return cr >= 1 ? "≈ " + cr.toFixed(2) + " crore" : "≈ " + (n / 1e5).toFixed(2) + " lakh";
-    }
-
     // Compute simple daily interest on principal P over a 365-day year
     function calc(asof) {
       const mclrVal = Number($("mclr").value);
@@ -507,7 +459,7 @@
         .join("");
     }
 
-    // Render all figures, breakdown rows, bar chart, and accrual note
+    // Render figures, breakdown rows, formula details, and running accrual
     function render() {
       try {
         const asof = D($("asof").value);
@@ -519,7 +471,6 @@
         $("heroDate").textContent = fd(asof);
         $("asofLbl").textContent = "Per RRCs, interest counted up to " + fd(asof);
         $("combined").textContent = INR(tot);
-        $("combinedNote").textContent = words(tot) + " · RRC 1 + RRC 2, simple sum";
 
         $("o1tot").textContent = INR(c.o1);
         $("o2tot").textContent = INR(c.o2);
@@ -549,39 +500,6 @@
           ["Accrues per day", INR((P * c.rate) / 365)],
           ["Of which principal (refund)", INR(P)],
         ]);
-
-        const parts = [
-          ["RRC 1 certified", C1 + c.x, "#4fd1c5"],
-          ["RRC 1 interest since 25.02.23", c.i1, "#a7f3d0"],
-          ["RRC 2 certified", C2, "#f6ad55"],
-          ["RRC 2 interest since 08.07.23", c.i2, "#fde68a"],
-        ];
-
-        $("bar").innerHTML = parts
-          .map(
-            (p) =>
-              '<i style="width:' +
-              (tot > 0 ? (p[1] / tot) * 100 : 0) +
-              "%;background:" +
-              p[2] +
-              '" title="' +
-              p[0] +
-              '"></i>'
-          )
-          .join("");
-
-        $("legend").innerHTML = parts
-          .map(
-            (p) =>
-              '<span style="--c:' +
-              p[2] +
-              '">' +
-              p[0] +
-              " " +
-              (tot > 0 ? Math.round((p[1] / tot) * 100) : 0) +
-              "%</span>"
-          )
-          .join("");
 
         const s1 = fd(T1 + 864e5);
         const s2 = fd(T2 + 864e5);
