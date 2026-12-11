@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mittal Palms A-501: RERA Dues Tracker</title>
+  <meta name="claude:search" content="A dues calculator for two Karnataka RERA orders (Thete vs Trishul Developers, Mittal Palms apartment A-501). Shows each order's payable amount and the combined total as of a chosen date, with live interest accrual and editable assumptions. Also called a RERA interest calculator or judgment-debt tracker.">
   <style>
-    /* Theme tokens and safe-area defaults */
+    /* Theme tokens and safe-area layout defaults */
     :root {
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
@@ -98,7 +99,7 @@
       font-size: 0.9rem;
     }
 
-    /* Combined dues hero summary */
+    /* Hero banner showing combined RRC dues */
     .hero {
       background: linear-gradient(135deg, var(--hero1), var(--hero2));
       color: #ffffff;
@@ -131,10 +132,10 @@
 
     .big {
       font: 700 clamp(2rem, 7vw, 3.4rem)/1.1 Georgia, serif;
-      margin: 8px 0 2px;
+      margin: 8px 0 0;
     }
 
-    /* Order cards grid */
+    /* Two-column order breakdown cards */
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -262,7 +263,7 @@
       margin-top: 5px;
     }
 
-    /* Footer and document placeholders */
+    /* Footer and linked PDF document cards */
     footer {
       margin-top: 30px;
       padding-top: 20px;
@@ -276,7 +277,7 @@
     }
 
     .doc {
-      border: 2px dashed var(--line);
+      border: 1px solid var(--line);
       border-radius: 12px;
       padding: 13px;
       background: var(--chip);
@@ -295,15 +296,20 @@
       font-size: 0.78rem;
     }
 
-    .doc .ph {
+    .doc a.link {
       display: inline-block;
       margin-top: 8px;
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 99px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      color: var(--mut);
-      font-size: 0.75rem;
+      background: var(--hero1);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .doc a.link:hover {
+      background: var(--hero2);
     }
   </style>
 </head>
@@ -317,13 +323,13 @@
       <div class="sub" id="asofLbl"></div>
     </header>
 
-    <!-- Hero summary banner -->
+    <!-- Combined RRC payable banner -->
     <div class="hero">
       <small>Combined payable per RRCs as of <span id="heroDate"></span></small>
       <div class="big" id="combined">–</div>
     </div>
 
-    <!-- Individual order breakdown cards -->
+    <!-- Individual order breakdowns -->
     <div class="grid">
       <div class="card" style="--t:var(--a)">
         <h2>Order 1: Compensation (Adjudicating Officer)</h2>
@@ -344,7 +350,7 @@
       </div>
     </div>
 
-    <!-- Editable assumptions and RRC notes -->
+    <!-- Editable inputs and RRC notes -->
     <section>
       <h3>Assumptions (editable)</h3>
       <div class="panel">
@@ -379,36 +385,36 @@
       </div>
     </section>
 
-    <!-- Interest formula breakdown and running accrual -->
+    <!-- Interest calculation details and running accrual -->
     <section>
       <h3>How the interest is calculated</h3>
       <div class="panel" id="calc"></div>
       <div class="sub" id="accr" style="margin-top:10px"></div>
     </section>
 
-    <!-- Referenced order and RRC documents -->
+    <!-- Linked orders and recovery certificates -->
     <footer>
       <h3>Documents</h3>
       <div class="fgrid">
         <div class="doc">
           <b>Order 1 PDF (AO’s order)</b>
           <em>CMP/220822/0009926 · 28.11.2022</em><br>
-          <span class="ph">link to be added</span>
+          <a class="link" href="http://theterera.pages.dev/9926watermark.pdf" target="_blank" rel="noopener noreferrer">Open PDF (9926watermark.pdf)</a>
         </div>
         <div class="doc">
-          <b>Order 2 PDF (Chairman’s order)</b>
+          <b>Order 2 PDF (Authority order)</b>
           <em>CMP/220711/0009738 · 23.01.2023</em><br>
-          <span class="ph">link to be added</span>
+          <a class="link" href="http://theterera.pages.dev/9738watermark.pdf" target="_blank" rel="noopener noreferrer">Open PDF (9738watermark.pdf)</a>
         </div>
         <div class="doc">
           <b>RRC for Order 1</b>
           <em>ರೇರಾ/ಕಂದಾಯ/9926/2022-23 · 20.04.2023</em><br>
-          <span class="ph">link to be added</span>
+          <a class="link" href="http://theterera.pages.dev//RRC%209926.pdf" target="_blank" rel="noopener noreferrer">Open PDF (RRC 9926.pdf)</a>
         </div>
         <div class="doc">
           <b>RRC for Order 2</b>
           <em>ರೇರಾ/ಕಂದಾಯ/9738/2023-24 · 27.07.2023</em><br>
-          <span class="ph">link to be added</span>
+          <a class="link" href="http://theterera.pages.dev/RRC%209738.pdf" target="_blank" rel="noopener noreferrer">Open PDF (RRC 9738.pdf)</a>
         </div>
       </div>
       <p class="sub" style="margin-top:14px">
@@ -418,7 +424,7 @@
   </div>
 
   <script>
-    // DOM and formatting helpers
+    // DOM and date/currency formatting helpers
     const $ = (id) => document.getElementById(id);
     const INR = (n) => "₹ " + Math.round(n).toLocaleString("en-IN");
     const D = (s) => {
@@ -434,14 +440,14 @@
         timeZone: "UTC",
       });
 
-    // Statutory principal, certified RRC amounts, and cut-off dates
+    // Principal, certified arrears amounts, and certification cut-off dates
     const P = 8186750;
     const C1 = 6817601;
     const C2 = 15748235;
     const T1 = D("2023-02-24");
     const T2 = D("2023-07-07");
 
-    // Compute simple daily interest on principal P over a 365-day year
+    // Calculate simple interest on principal P using a 365-day year
     function calc(asof) {
       const mclrVal = Number($("mclr").value);
       const rate = ((Number.isFinite(mclrVal) ? mclrVal : 8.15) + 2) / 100;
@@ -459,7 +465,7 @@
         .join("");
     }
 
-    // Render figures, breakdown rows, formula details, and running accrual
+    // Update totals, order breakdown rows, formula summary, and running accrual
     function render() {
       try {
         const asof = D($("asof").value);
@@ -533,11 +539,11 @@
           INR((m * 12) / 365) +
           " a day) across both RRCs.";
       } catch (err) {
-        $("accr").textContent = "Unable to update calculation: " + err.message;
+        $("accr").textContent = "Unable to calculate dues: " + err.message;
       }
     }
 
-    // Initialize as-of date to local today and bind live input listeners
+    // Default as-of date to today and re-render on any input change
     const t = new Date();
     $("asof").value =
       t.getFullYear() +
